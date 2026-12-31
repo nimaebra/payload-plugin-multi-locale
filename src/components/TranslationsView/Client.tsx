@@ -9,14 +9,13 @@ import {
   Gutter,
   LeaveWithoutSaving,
   PageLocaleProvider,
-  PillSelector,
   toast,
   useAllFormFields,
   useConfig,
   useDocumentInfo,
 } from '@payloadcms/ui'
 import { formatAdminURL } from 'payload/shared'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 
 import type { PartialSave, SaveTranslationsBody, TranslatableField } from '../../types.js'
 
@@ -115,7 +114,7 @@ const Editor: React.FC<EditorProps> = ({
   const { config } = useConfig()
   const { incrementVersionCount } = useDocumentInfo()
 
-  // What the server has. Only changes here when a save fails halfway, see `save`.
+  // What the server has, as far as this editor knows.
   const [saved, setSaved] = useState<{ updatedAt: null | string; values: Record<string, Values> }>(
     () => ({
       updatedAt,
@@ -128,6 +127,8 @@ const Editor: React.FC<EditorProps> = ({
 
   const [values, setValues] = useState(initialValues)
   const [isSaving, setIsSaving] = useState(false)
+  const [isRefreshing, startRefresh] = useTransition()
+  const isBusy = isSaving || isRefreshing
   const [uncountedVersions, setUncountedVersions] = useState(0)
 
   // Payload's counter only goes up by one per render, however often it is called.
@@ -231,12 +232,16 @@ const Editor: React.FC<EditorProps> = ({
         throw new Error(result?.errors?.map(({ message }) => message).join('\n'))
       }
 
+      // Without timestamps nothing tells the editor to restart, so it has to know what was saved.
+      const result = (await response.json()) as { updatedAt: null | string }
+      setSaved({ updatedAt: result.updatedAt, values })
+
       toast.success(isDraft ? 'Translations saved as draft.' : 'Translations saved.')
 
       // Each locale is saved as its own version.
       setUncountedVersions(dirtyLocales.length)
 
-      refresh()
+      startRefresh(refresh)
     } catch (error) {
       toast.error((error instanceof Error && error.message) || 'Translations could not be saved.')
     } finally {
@@ -255,27 +260,35 @@ const Editor: React.FC<EditorProps> = ({
   return (
     <Gutter className={classes.view}>
       <div className={classes.toolbar}>
-        <PillSelector
-          onClick={({ pill }) => toggleLocale(pill.name)}
-          pills={columns
+        {/* Not Payload's PillSelector, which the keyboard can't reach in Payload 4. */}
+        <div aria-label="Languages" className={classes.locales} role="group">
+          {columns
             .filter(({ code }) => code !== sourceLocale)
-            .map(({ code, label }) => ({
-              name: code,
-              Label: label,
-              selected: visible.includes(code),
-            }))}
-        />
+            .map(({ code, label }) => (
+              <button
+                aria-pressed={visible.includes(code)}
+                className={classes.locale}
+                key={code}
+                onClick={() => toggleLocale(code)}
+                type="button"
+              >
+                <span aria-hidden="true">{visible.includes(code) ? '×' : '+'}</span>
+                {label}
+              </button>
+            ))}
+        </div>
         <CheckboxInput
           checked={missingOnly}
           id="translations-missing-only"
           label="Missing only"
-          name="translations-missing-only"
+          // Payload shows it as the tooltip. If it equals `id`, screen readers read it instead of the label.
+          name="Missing only"
           onToggle={() => setMissingOnly((previous) => !previous)}
         />
         <Button
           buttonStyle="primary"
           className={classes.save}
-          disabled={readOnly || isSaving || !dirtyLocales.length}
+          disabled={readOnly || isBusy || !dirtyLocales.length}
           margin={false}
           onClick={() => void save()}
           size="medium"
@@ -294,6 +307,8 @@ const Editor: React.FC<EditorProps> = ({
 
       <div
         className={classes.grid}
+        // The editor restarts with the saved values, which would drop anything typed meanwhile.
+        inert={isBusy}
         style={{ gridTemplateRows: `repeat(${fields.length + 1}, auto)` }}
       >
         {columns
@@ -327,10 +342,13 @@ const Editor: React.FC<EditorProps> = ({
                   </div>
                   {fields.map((field, index) => (
                     <div
+                      // The same field label appears once per language.
+                      aria-label={label}
                       className={shownFields.has(field.key) ? classes.cell : classes.hidden}
                       data-locale={code}
                       data-path={field.path}
                       key={field.key}
+                      role="group"
                       style={{ gridRow: index + 2 }}
                     >
                       <Cell
