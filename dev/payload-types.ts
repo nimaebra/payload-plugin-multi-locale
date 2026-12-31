@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     pages: Page
     tags: Tag
+    recipes: Recipe
+    glossary: Glossary
     'payload-kv': PayloadKv
     users: User
     'payload-locked-documents': PayloadLockedDocument
@@ -79,6 +81,8 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>
     tags: TagsSelect<false> | TagsSelect<true>
+    recipes: RecipesSelect<false> | RecipesSelect<true>
+    glossary: GlossarySelect<false> | GlossarySelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     users: UsersSelect<false> | UsersSelect<true>
     'payload-locked-documents':
@@ -192,6 +196,56 @@ export interface Tag {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipes".
+ */
+export interface Recipe {
+  id: number
+  name: string
+  details?: {
+    intro?: string | null
+  }
+  story?: string | null
+  origin?: {
+    region?: string | null
+    note?: string | null
+  }
+  steps?:
+    | {
+        instruction?: string | null
+        minutes: number
+        id?: string | null
+      }[]
+    | null
+  sections?:
+    | {
+        items?:
+          | {
+              text?: string | null
+              author: string
+              id?: string | null
+              blockName?: string | null
+              blockType: 'quote'
+            }[]
+          | null
+        id?: string | null
+        blockName?: string | null
+        blockType: 'columns'
+      }[]
+    | null
+  updatedAt: string
+  createdAt: string
+  deletedAt?: string | null
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "glossary".
+ */
+export interface Glossary {
+  id: number
+  term?: string | null
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -247,6 +301,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tags'
         value: number | Tag
+      } | null)
+    | ({
+        relationTo: 'recipes'
+        value: number | Recipe
+      } | null)
+    | ({
+        relationTo: 'glossary'
+        value: number | Glossary
       } | null)
     | ({
         relationTo: 'users'
@@ -341,6 +403,64 @@ export interface TagsSelect<T extends boolean = true> {
   reviewNote?: T
   updatedAt?: T
   createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipes_select".
+ */
+export interface RecipesSelect<T extends boolean = true> {
+  name?: T
+  details?:
+    | T
+    | {
+        intro?: T
+      }
+  story?: T
+  origin?:
+    | T
+    | {
+        region?: T
+        note?: T
+      }
+  steps?:
+    | T
+    | {
+        instruction?: T
+        minutes?: T
+        id?: T
+      }
+  sections?:
+    | T
+    | {
+        columns?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    quote?:
+                      | T
+                      | {
+                          text?: T
+                          author?: T
+                          id?: T
+                          blockName?: T
+                        }
+                  }
+              id?: T
+              blockName?: T
+            }
+      }
+  updatedAt?: T
+  createdAt?: T
+  deletedAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "glossary_select".
+ */
+export interface GlossarySelect<T extends boolean = true> {
+  term?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

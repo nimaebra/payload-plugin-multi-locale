@@ -7,7 +7,7 @@ import { buildConfig } from 'payload'
 import { multiLocalePlugin } from 'payload-plugin-multi-locale'
 import { fileURLToPath } from 'url'
 
-import { Pages, Tags } from './collections.js'
+import { Glossary, Pages, Recipes, Tags } from './collections.js'
 import { Announcement, Header } from './globals.js'
 import { testEmailAdapter } from './helpers/testEmailAdapter.js'
 import { seed } from './seed.js'
@@ -39,7 +39,7 @@ export default buildConfig({
       process.env.NODE_ENV === 'test' ? false : { email: 'dev@payloadcms.com', password: 'test' },
     importMap: { baseDir: dirname },
   },
-  collections: [Pages, Tags],
+  collections: [Pages, Tags, Recipes, Glossary],
   db: getDatabaseAdapter(process.env.DATABASE_URL || `file:${path.resolve(dirname, 'dev.db')}`),
   editor: lexicalEditor(),
   email: testEmailAdapter,
