@@ -2,6 +2,12 @@
   "name": "payload-plugin-multi-locale",
   "version": "0.1.0",
   "description": "Edit a Payload document in several languages side by side",
+  "homepage": "https://github.com/nimaebra/payload-plugin-multi-locale#readme",
+  "bugs": "https://github.com/nimaebra/payload-plugin-multi-locale/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nimaebra/payload-plugin-multi-locale.git"
+  },
   "license": "MIT",
   "type": "module",
   "exports": {
