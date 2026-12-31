@@ -1,0 +1,26 @@
+{
+  "extends": "../tsconfig.json",
+  "exclude": [".next"],
+  "include": [
+    "**/*.js",
+    "**/*.jsx",
+    "**/*.mjs",
+    "**/*.cjs",
+    "**/*.ts",
+    "**/*.tsx",
+    "../src/**/*.ts",
+    "../src/**/*.tsx",
+    "next.config.mjs",
+    ".next/types/**/*.ts"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@payload-config": ["./payload.config.ts"],
+      "payload-plugin-multi-locale": ["../src/index.ts"],
+      "payload-plugin-multi-locale/rsc-v3": ["../src/exports/rsc-v3.tsx"],
+      "payload-plugin-multi-locale/rsc-v4": ["../src/exports/rsc-v4.tsx"]
+    },
+    "noEmit": true,
+    "emitDeclarationOnly": false
+  }
+}
