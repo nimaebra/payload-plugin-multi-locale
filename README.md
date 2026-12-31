@@ -4,6 +4,8 @@ Edit a [Payload](https://payloadcms.com) document or global in several languages
 
 Payload shows one locale at a time. This plugin adds a **Translations** tab to your documents and globals, where each language is a column and every field lines up with its source text.
 
+![Adding French next to English and German, filling in missing text, then saving both languages at once](https://raw.githubusercontent.com/nimaebra/payload-plugin-multi-locale/main/docs/demo.gif)
+
 > **Early version (0.1).** Tested with Next.js 16 on SQLite, Postgres 16 and MongoDB 8.2. Try it on a copy of your data first.
 
 | Payload | Status                                                     |
