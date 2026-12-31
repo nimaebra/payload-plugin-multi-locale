@@ -1,23 +1,23 @@
-// @ts-check
-
+// @ts-expect-error It comes without types.
 import payloadEsLintConfig from '@payloadcms/eslint-config'
 
-export const defaultESLintIgnores = [
+const defaultESLintIgnores = [
   '**/.temp',
   '**/.*', // ignore all dotfiles
   '**/.git',
   '**/.hg',
   '**/.pnp.*',
   '**/.svn',
-  '**/playwright.config.ts',
-  '**/vitest.config.js',
   '**/tsconfig.tsbuildinfo',
   '**/README.md',
-  '**/eslint.config.js',
+  '*.config.ts',
   '**/payload-types.ts',
   '**/dist/',
   '**/.yarn/',
   '**/build/',
+  '**/coverage/',
+  '**/playwright-report/',
+  '**/test-results/',
   '**/node_modules/',
   '**/temp/',
 ]

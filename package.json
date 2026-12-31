@@ -12,18 +12,18 @@
   "type": "module",
   "exports": {
     ".": {
-      "import": "./src/index.ts",
       "types": "./src/index.ts",
+      "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./rsc-v3": {
-      "import": "./src/exports/rsc-v3.tsx",
       "types": "./src/exports/rsc-v3.tsx",
+      "import": "./src/exports/rsc-v3.tsx",
       "default": "./src/exports/rsc-v3.tsx"
     },
     "./rsc-v4": {
-      "import": "./src/exports/rsc-v4.tsx",
       "types": "./src/exports/rsc-v4.tsx",
+      "import": "./src/exports/rsc-v4.tsx",
       "default": "./src/exports/rsc-v4.tsx"
     }
   },
@@ -45,17 +45,29 @@
     "generate:importmap": "pnpm dev:generate-importmap",
     "generate:types": "pnpm dev:generate-types",
     "lint": "eslint",
-    "lint:fix": "eslint ./src --fix",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "pnpm test:int",
     "test:int": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:tools && pnpm test",
+    "check:package": "pnpm build && publint --strict",
+    "prepare": "husky",
     "prepublishOnly": "pnpm clean && pnpm build",
     "typecheck": "tsc --noEmit -p dev/tsconfig.json",
+    "typecheck:tools": "tsc -p tsconfig.tools.json && tsc -p e2e/tsconfig.json",
     "v4": "node scripts/v4.mjs",
     "dev:v4": "pnpm v4 dev",
     "test:v4": "pnpm v4 test",
-    "typecheck:v4": "pnpm v4 typecheck"
+    "typecheck:v4": "pnpm v4 typecheck",
+    "test:e2e:v4": "pnpm v4 test:e2e"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
     "@eslint/eslintrc": "^3.2.0",
     "@payloadcms/db-mongodb": "3.97.0",
     "@payloadcms/db-postgres": "3.97.0",
@@ -64,20 +76,26 @@
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
     "@payloadcms/ui": "3.97.0",
+    "@playwright/test": "1.66.1",
     "@swc-node/register": "1.10.9",
     "@swc/cli": "0.6.0",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@vitest/coverage-v8": "4.0.18",
     "copyfiles": "2.4.1",
     "cross-env": "^7.0.3",
     "eslint": "^9.23.0",
     "eslint-config-next": "16.4.6",
     "graphql": "^16.8.1",
+    "husky": "^9.1.7",
+    "jiti": "^2.7.0",
+    "lint-staged": "^17.7.1",
     "next": "16.4.6",
     "open": "^10.1.0",
     "payload": "3.97.0",
     "prettier": "^3.4.2",
+    "publint": "^0.3.25",
     "qs-esm": "8.0.1",
     "react": "19.2.9",
     "react-dom": "19.2.9",
@@ -100,18 +118,18 @@
   "publishConfig": {
     "exports": {
       ".": {
-        "import": "./dist/index.js",
         "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
         "default": "./dist/index.js"
       },
       "./rsc-v3": {
-        "import": "./dist/exports/rsc-v3.js",
         "types": "./dist/exports/rsc-v3.d.ts",
+        "import": "./dist/exports/rsc-v3.js",
         "default": "./dist/exports/rsc-v3.js"
       },
       "./rsc-v4": {
-        "import": "./dist/exports/rsc-v4.js",
         "types": "./dist/exports/rsc-v4.d.ts",
+        "import": "./dist/exports/rsc-v4.js",
         "default": "./dist/exports/rsc-v4.js"
       }
     },
@@ -134,5 +152,7 @@
     "next": {
       "optional": true
     }
-  }
+  },
+  "author": "Nima Ebrazeh",
+  "packageManager": "pnpm@11.29.1"
 }
