@@ -82,7 +82,13 @@ export const createSaveTranslationsHandler =
 
     const shouldCommit = await initTransaction(req)
     const savedLocales: string[] = []
-    let latestUpdatedAt = updatedAt
+
+    // Hooks can update the document again after a save, so ask instead of using what `update` returned.
+    const getUpdatedAt = async () => {
+      const locale = savedLocales[savedLocales.length - 1]
+
+      return locale ? ((await document.read({ locale, req })).updatedAt ?? null) : updatedAt
+    }
 
     try {
       for (const [locale, localeChanges] of Object.entries(changes)) {
@@ -92,7 +98,8 @@ export const createSaveTranslationsHandler =
 
         const doc = await document.read({ locale, req })
 
-        if ((doc.updatedAt ?? null) !== latestUpdatedAt) {
+        // Our own saves change it too, so it only says something before the first one.
+        if (!savedLocales.length && (doc.updatedAt ?? null) !== updatedAt) {
           throw new APIError(
             'This document was changed after you opened it. Reload to get the latest version.',
             409,
@@ -121,13 +128,12 @@ export const createSaveTranslationsHandler =
         })
 
         try {
-          const updated = await document.update({
+          await document.update({
             data: buildUpdateData(doc, resolvedChanges),
             locale,
             req,
           })
 
-          latestUpdatedAt = updated.updatedAt ?? null
           savedLocales.push(locale)
         } catch (error) {
           if (error instanceof APIError) {
@@ -139,6 +145,8 @@ export const createSaveTranslationsHandler =
         }
       }
 
+      const latestUpdatedAt = await getUpdatedAt()
+
       if (shouldCommit) {
         await commitTransaction(req)
       }
@@ -148,7 +156,7 @@ export const createSaveTranslationsHandler =
       if (shouldCommit) {
         await killTransaction(req)
       } else if (savedLocales.length && error instanceof APIError) {
-        const saved: PartialSave = { locales: savedLocales, updatedAt: latestUpdatedAt }
+        const saved: PartialSave = { locales: savedLocales, updatedAt: await getUpdatedAt() }
 
         throw new APIError(error.message, error.status, { ...error.data, saved }, true)
       }
