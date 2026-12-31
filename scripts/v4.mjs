@@ -31,11 +31,14 @@ rmSync(path.join(target, 'dev/app'), { force: true, recursive: true })
 
 for (const file of [
   '.swcrc',
-  'eslint.config.js',
+  'e2e',
+  'eslint.config.ts',
+  'playwright.config.ts',
   'pnpm-workspace.yaml',
   'src',
   'tsconfig.json',
-  'vitest.config.js',
+  'tsconfig.tools.json',
+  'vitest.config.ts',
 ]) {
   cpSync(path.join(root, file), path.join(target, file), { recursive: true })
 }
@@ -56,6 +59,8 @@ const packageJSON = readJSON('package.json')
 
 Object.assign(packageJSON.devDependencies, readJSON('dev-v4/dependencies.json'))
 delete packageJSON.peerDependencies
+// Sets up Git hooks, which belong to the original.
+delete packageJSON.scripts.prepare
 delete packageJSON.peerDependenciesMeta
 
 writeFileSync(path.join(target, 'package.json'), `${JSON.stringify(packageJSON, null, 2)}\n`)

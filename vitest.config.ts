@@ -26,6 +26,9 @@ export default defineConfig(() => {
           `file:${path.join(mkdtempSync(path.join(tmpdir(), 'multi-locale-')), 'test.db')}`,
       },
       environment: 'node',
+      // The files share one database.
+      fileParallelism: false,
+      coverage: { include: ['src/**/*.ts'], exclude: ['src/**/*.d.ts', 'src/types.ts'] },
       include: ['dev/**/*.spec.ts'],
       hookTimeout: 30_000,
       testTimeout: 30_000,
