@@ -11,6 +11,38 @@
   margin-bottom: 20px;
 }
 
+.locales {
+  background: var(--color-bg-secondary, var(--theme-elevation-50));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+}
+
+.locale {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--color-border, var(--theme-elevation-150));
+  border-radius: 3px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 5px;
+  line-height: 1;
+  padding: 6px 8px;
+}
+
+.locale[aria-pressed='true'] {
+  background: var(--color-bg, var(--theme-elevation-0));
+  border-color: var(--color-text-secondary, var(--theme-elevation-400));
+}
+
+.locale:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
 .save {
   margin-inline-start: auto;
 }
