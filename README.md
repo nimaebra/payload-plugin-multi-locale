@@ -1,17 +1,16 @@
 # payload-plugin-multi-locale
 
+[![npm version](https://img.shields.io/npm/v/payload-plugin-multi-locale?style=flat-square)](https://www.npmjs.com/package/payload-plugin-multi-locale)
+[![npm downloads](https://img.shields.io/npm/dm/payload-plugin-multi-locale?style=flat-square)](https://www.npmjs.com/package/payload-plugin-multi-locale)
+[![CI](https://img.shields.io/github/actions/workflow/status/nimaebra/payload-plugin-multi-locale/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/nimaebra/payload-plugin-multi-locale/actions/workflows/ci.yml)
+[![Payload 3 and 4 beta](https://img.shields.io/badge/Payload-3%20%7C%204%20beta-black?style=flat-square)](#compatibility)
+[![MIT license](https://img.shields.io/npm/l/payload-plugin-multi-locale?style=flat-square)](LICENSE)
+
 Edit a [Payload](https://payloadcms.com) document or global in several languages side by side.
 
 Payload shows one locale at a time. This plugin adds a **Translations** tab to your documents and globals, where each language is a column and every field lines up with its source text.
 
 ![Adding French next to English and German, filling in missing text, then saving both languages at once](https://raw.githubusercontent.com/nimaebra/payload-plugin-multi-locale/main/docs/demo.gif)
-
-> **Early version (0.1).** Tested with Next.js 16 on SQLite, Postgres 16 and MongoDB 8.2. Try it on a copy of your data first.
-
-| Payload | Status                                                     |
-| ------- | ---------------------------------------------------------- |
-| 3.x     | Supported from 3.97                                        |
-| 4.x     | Tested with 4.0.0-beta.15. Later betas may still break it. |
 
 ## Features
 
@@ -45,11 +44,24 @@ export default buildConfig({
 })
 ```
 
-Then regenerate the import map. Do this again when you move from Payload 3 to 4:
+Then regenerate the import map:
 
 ```bash
 pnpm payload generate:importmap
 ```
+
+Open any document with localized fields and choose the **Translations** tab.
+
+## Compatibility
+
+| Payload | Status                                                                        |
+| ------- | ----------------------------------------------------------------------------- |
+| 3.x     | Supported from 3.97                                                           |
+| 4.x     | Beta. Tested with 4.0.0-beta.15, and later betas may need a plugin update too |
+
+Every change is tested on both versions with SQLite, Postgres and MongoDB, using Next.js 16.
+
+When you move from Payload 3 to 4, regenerate the import map again.
 
 ## Options
 
@@ -58,6 +70,15 @@ pnpm payload generate:importmap
 | `collections` | `CollectionSlug[]` | Every collection with localized fields | Collections that get the Translations tab                 |
 | `globals`     | `GlobalSlug[]`     | Every global with localized fields     | Globals that get the Translations tab. Use `[]` for none. |
 | `disabled`    | `boolean`          | `false`                                | Turns the plugin off without uninstalling it              |
+
+For example, to choose where the tab appears:
+
+```ts
+multiLocalePlugin({
+  collections: ['pages', 'posts'],
+  globals: [],
+})
+```
 
 The plugin adds no fields or collections, so it needs no database migration.
 
@@ -69,7 +90,13 @@ The plugin adds no fields or collections, so it needs no database migration.
 - Collections and globals with `endpoints: false`, because saving uses the REST API
 - Payload 4 with TanStack Start. Nothing in the plugin needs Next.js there, but it hasn't been tested.
 
-## Transactions
+## How saving works
+
+Only the fields you changed are sent, and they go through Payload's own update operation. Your hooks, validation, access rules and versions work as usual. Each language is saved as its own update, so hooks run once per language and each one adds a version.
+
+If someone else changed the document after you opened it, the save is refused and your text stays in the editor. This relies on `updatedAt`, so collections with `timestamps: false` don't have this check.
+
+### Transactions
 
 Saving several languages is all or nothing only if your database has transactions:
 
@@ -79,25 +106,21 @@ Saving several languages is all or nothing only if your database has transaction
 
 Without transactions, languages saved before an error stay saved. The editor tells you which language failed and keeps your text, so you can fix it and save again.
 
-## Development
+## Troubleshooting
 
-```bash
-pnpm install
-pnpm dev        # demo at http://localhost:3000/admin, signs in automatically
-pnpm test
-pnpm lint
-pnpm typecheck
-```
+**The tab doesn't appear.** Check that `localization` is set in your config, that the collection or global has a field with `localized: true`, and that it doesn't have `endpoints: false`. New documents get the tab after the first save.
 
-`pnpm dev:v4`, `pnpm test:v4` and `pnpm typecheck:v4` do the same on Payload 4. They copy `src` and `dev` into `.v4`, together with the Payload 4 files in `dev-v4`, and install the beta there. Edit the originals, not `.v4`, and run the command again to pick up changes.
+**The tab is empty or shows an error about the import map.** Run `pnpm payload generate:importmap` and restart the server.
 
-The demo stores its data in `dev/dev.db`. Delete that file to start over, or set `DATABASE_URL` to use Postgres or MongoDB.
+**A field is missing.** Hidden fields, fields you can't read and fields whose `admin.condition` isn't met are left out. Other field types are listed above the columns.
 
-To run the tests on another database, pass the URL of an empty one:
+**A row can't be translated yet.** Arrays and blocks are lined up by row, so add the row in the main tab first.
 
-```bash
-TEST_DATABASE_URL=postgres://localhost:5432/multi_locale_test pnpm test
-```
+Something else? [Open an issue](https://github.com/nimaebra/payload-plugin-multi-locale/issues).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup, the tests and how releases work.
 
 ## License
 
